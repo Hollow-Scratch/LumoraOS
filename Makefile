@@ -39,7 +39,7 @@ limine_src: $(LIMINE_DIR)/limine
 
 # Compile the Rust kernel
 build:
-	cargo build --target $(TARGET)
+	cargo build -Zjson-target-spec  --target $(TARGET)
 
 # Generate bootable ISO
 iso: build limine_src
