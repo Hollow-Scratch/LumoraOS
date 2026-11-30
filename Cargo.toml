@@ -1,18 +1,22 @@
 [package]
-name = "LumoraOS"
+name = "lumoraos"
 version = "0.1.0"
 edition = "2024"
+publish = false
+
+[[bin]]
+name = "LumoraOS"
+path = "src/main.rs"
+test = false
+bench = false
 
 [dependencies]
-bootloader = "0.9"
+limine = { version = "=0.5.0", default-features = false }
+noto-sans-mono-bitmap = { version = "=0.4.0", default-features = false, features = ["regular", "size_32", "unicode-basic-latin"] }
 
 [profile.dev]
 panic = "abort"
 
 [profile.release]
 panic = "abort"
-
-[[bin]]
-name = "LumoraOS"
-test = false
-bench = false
+debug = 2

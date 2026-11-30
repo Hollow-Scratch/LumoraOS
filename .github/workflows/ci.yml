@@ -1,0 +1,43 @@
+name: LumoraOS CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build x86_64 ISO
+    runs-on: ubuntu-latest
+
+    env:
+      CARGO_UNSTABLE_JSON_TARGET_SPEC: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential xorriso curl nasm ovmf
+
+      - name: Setup Rust
+        run: |
+          rustup toolchain install nightly --component rust-src
+          rustup override set nightly
+
+      - name: Build LumoraOS
+        run: make
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v7
+        with:
+          name: LumoraOS-x86_64
+          path: LumoraOS.iso
+          if-no-files-found: error

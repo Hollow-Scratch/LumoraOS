@@ -27,3 +27,10 @@ rustc-ice-*.txt
 # Added by cargo
 
 /target
+limine-binary/
+
+
+*.iso
+*.log
+iso
+OVMF_VARS.fd
