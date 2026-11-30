@@ -17,10 +17,21 @@ LIMINE_DIR := limine-binary
 LIMINE_ARCHIVE := limine-binary.tar.gz
 LIMINE_URL := https://github.com/Limine-Bootloader/Limine/releases/latest/download/limine-binary.tar.gz
 
+# OVMF configuration
+# OVMF configuration
+OVMF_CODE ?= /usr/share/edk2/x64/OVMF_CODE.4m.fd
+OVMF_VARS := OVMF_VARS.fd
+OVMF_VARS_TEMPLATE ?= /usr/share/edk2/x64/OVMF_VARS.4m.fd
+
+
 # QEMU configuration
 QEMU := qemu-system-x86_64
-QEMU_FLAGS := -m 512M -serial stdio \
+QEMU_FLAGS := -machine q35 \
+              -m 512M \
+              -serial stdio \
               -no-reboot -no-shutdown \
+              -drive if=pflash,format=raw,readonly=on,file=$(OVMF_CODE) \
+              -drive if=pflash,format=raw,file=$(OVMF_VARS) \
               -d int,cpu_reset,guest_errors \
               -D qemu.log
 
@@ -73,8 +84,12 @@ iso: build limine_src
 
 	$(LIMINE_DIR)/limine bios-install $(ISO)
 
+$(OVMF_VARS):
+	cp $(OVMF_VARS_TEMPLATE) $(OVMF_VARS)
+
+
 # Boot inside QEMU
-run: iso
+run: iso $(OVMF_VARS)
 	$(QEMU) $(QEMU_FLAGS) -cdrom $(ISO)
 
 # Remove build artifacts
@@ -87,3 +102,5 @@ clean:
 distclean: clean
 	rm -rf $(LIMINE_DIR)
 	rm -f $(LIMINE_ARCHIVE)
+	rm -f $(OVMF_VARS)
+	rm -f qemu.log

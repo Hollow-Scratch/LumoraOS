@@ -33,3 +33,4 @@ limine-binary/
 *.iso
 *.log
 iso
+OVMF_VARS.fd
