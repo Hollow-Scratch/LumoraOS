@@ -19,7 +19,10 @@ LIMINE_URL := https://github.com/Limine-Bootloader/Limine/releases/latest/downlo
 
 # QEMU configuration
 QEMU := qemu-system-x86_64
-QEMU_FLAGS := -m 512M -serial stdio
+QEMU_FLAGS := -m 512M -serial stdio \
+              -no-reboot -no-shutdown \
+              -d int,cpu_reset,guest_errors \
+              -D qemu.log
 
 .PHONY: all build iso run clean distclean limine_src
 

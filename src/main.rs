@@ -1,68 +1,76 @@
 #![no_std]
 #![no_main]
 
+use core::arch::asm;
 use core::panic::PanicInfo;
 
 use limine::{
-    BaseRevison,
-    RequestStartMarker,
-    RequestEndMarker,
+    BaseRevision,
     request::{
-        FramebufferRequest,
-        MemmapRequest,
-        HhdmRequest,
+        FramebufferRequest, HhdmRequest, MemoryMapRequest, RequestsEndMarker, RequestsStartMarker,
     },
-    };
+};
 
+// Limine request start marker
 #[used]
-#[unsafe(link_section = ".limine_requests_start")]
-static START_MARKER: RequestStartMarker =
-    RequestStartMarker::new();
+#[unsafe(link_section = ".requests_start_marker")]
+static START_MARKER: RequestsStartMarker = RequestsStartMarker::new();
 
+// Limine base revision
 #[used]
-#[unsafe(link_section = ".limine_requests")]
-static BASE_REVISION: BaseRevison = 
-    BaseRevison::new();
+#[unsafe(link_section = ".requests")]
+static BASE_REVISION: BaseRevision = BaseRevision::new();
 
+// Framebuffer request
 #[used]
-#[unsafe(link_section = ".limine_requests")]
-    static FRAMEBUFFER_REQUEST: FramebufferRequest =
-    FramebufferRequest::new();
+#[unsafe(link_section = ".requests")]
+static FRAMEBUFFER_REQUEST: FramebufferRequest = FramebufferRequest::new();
 
+// Higher Half Direct Map request
 #[used]
-#[unsafe(link_section = ".limine_requests")]
-static MEMORY_MAP_REQUESTS: MemmapRequest =
-    MemmapRequest::new();
+#[unsafe(link_section = ".requests")]
+static HHDM_REQUEST: HhdmRequest = HhdmRequest::new();
 
+// Physical memory map request
 #[used]
-#[unsafe(link_section = ".limine_requests")]
-static HHDM_REQUEST: HhdmRequest =
-    HhdmRequest::new();
+#[unsafe(link_section = ".requests")]
+static MEMORY_MAP_REQUEST: MemoryMapRequest = MemoryMapRequest::new();
 
+// Limine request end marker
 #[used]
-#[unsafe(link_section = ".limine_requests_end")]
-static END_MARKER: = RequestEndMarker =
-    RequestStartMarker::new();
+#[unsafe(link_section = ".requests_end_marker")]
+static END_MARKER: RequestsEndMarker = RequestsEndMarker::new();
 
+// Kernel entry point
 #[unsafe(no_mangle)]
-    pub extern "C" in _start() -> ! {
-        assert!(BASE_REVISION.is_supported());
+pub extern "C" fn kmain() -> ! {
+    assert!(BASE_REVISION.is_supported());
 
-        let framebuffer = FRAMEBUFFER_REQUEST.reponse();
-        let memory_map = MEMORY_MAP_REQUESTS.reponse();
-        let hhdm       = HHDM_REQUEST.reponse();
+    let _framebuffer = FRAMEBUFFER_REQUEST
+        .get_response()
+        .expect("Framebuffer unavailable");
 
-        halt();
-    }
+    let _hhdm = HHDM_REQUEST.get_response().expect("HHDM unavailable");
 
+    let _memory_map = MEMORY_MAP_REQUEST
+        .get_response()
+        .expect("Memory map unavailable");
+
+    halt();
+}
+
+// Halt the processor
 fn halt() -> ! {
-    loop {
-        unsafe {
-            core::arch::asm!("hlt");
+    unsafe {
+        asm!("cli");
+
+        loop {
+            asm!("hlt");
         }
     }
 }
 
+// Kernel panic handler
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
     halt();

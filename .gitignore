@@ -28,3 +28,8 @@ rustc-ice-*.txt
 
 /target
 limine-binary/
+
+
+*.iso
+*.log
+iso/

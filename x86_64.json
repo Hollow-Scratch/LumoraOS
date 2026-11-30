@@ -7,8 +7,19 @@
     "target-c-int-width": 32,
     "os": "none",
     "executables": true,
+
     "linker-flavor": "ld.lld",
     "linker": "rust-lld",
+
+    "pre-link-args": {
+        "ld.lld": [
+            "-Tx86_64.lds"
+        ]
+    },
+
+    "code-model": "kernel",
+    "relocation-model": "static",
+
     "panic-strategy": "abort",
     "disable-redzone": true,
     "features": "-mmx,-sse,+soft-float",
