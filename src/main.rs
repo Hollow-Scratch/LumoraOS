@@ -1,6 +1,8 @@
 #![no_std]
 #![no_main]
 
+mod terminal;
+
 use core::arch::asm;
 use core::panic::PanicInfo;
 
@@ -46,42 +48,40 @@ static END_MARKER: RequestsEndMarker = RequestsEndMarker::new();
 pub extern "C" fn kmain() -> ! {
     assert!(BASE_REVISION.is_supported());
 
-let framebuffer = FRAMEBUFFER_REQUEST
-    .get_response()
-    .expect("Framebuffer unavailable")
-    .framebuffers()
-    .next()
-    .expect("No framebuffer found");
+    let framebuffer = FRAMEBUFFER_REQUEST
+        .get_response()
+        .expect("Framebuffer unavailable")
+        .framebuffers()
+        .next()
+        .expect("No framebuffer found");
 
-let _hhdm = HHDM_REQUEST
-    .get_response()
-    .expect("HHDM unavailable");
+    let _hhdm = HHDM_REQUEST.get_response().expect("HHDM unavailable");
 
-let _memory_map = MEMORY_MAP_REQUEST
-    .get_response()
-    .expect("Memory map unavailable");
+    let _memory_map = MEMORY_MAP_REQUEST
+        .get_response()
+        .expect("Memory map unavailable");
 
-let address = framebuffer.addr();
-let width = framebuffer.width() as usize;
-let height = framebuffer.height() as usize;
-let pitch = framebuffer.pitch() as usize;
-let bpp = framebuffer.bpp();
+    let address = framebuffer.addr();
+    let width = framebuffer.width() as usize;
+    let height = framebuffer.height() as usize;
+    let pitch = framebuffer.pitch() as usize;
+    let bpp = framebuffer.bpp();
 
-// Fill the screen with blue.
-if bpp == 32 {
-    for y in 0..height {
-        for x in 0..width {
-            let offset = y * pitch + x * 4;
+    // Fill the screen with blue.
+    if bpp == 32 {
+        for y in 0..height {
+            for x in 0..width {
+                let offset = y * pitch + x * 4;
 
-            unsafe {
-                let pixel = address.add(offset) as *mut u32;
-                pixel.write_volatile(0x000000FF);
+                unsafe {
+                    let pixel = address.add(offset) as *mut u32;
+                    pixel.write_volatile(0x000000FF);
+                }
             }
         }
     }
-}
 
-halt();
+    halt();
 
     halt();
 }
