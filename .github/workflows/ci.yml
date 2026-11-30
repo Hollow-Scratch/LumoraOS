@@ -13,6 +13,9 @@ jobs:
     name: Build x86_64 ISO
     runs-on: ubuntu-latest
 
+    env:
+      CARGO_UNSTABLE_JSON_TARGET_SPEC: "true"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
