@@ -4,6 +4,7 @@
 use core::ffi::c_char;
 
 mod terminal;
+mod gdt;
 
 use core::arch::asm;
 use core::panic::PanicInfo;
@@ -64,6 +65,10 @@ pub extern "C" fn kmain() -> ! {
     let _memory_map = MEMORY_MAP_REQUEST
         .get_response()
         .expect("Memory map unavailable");
+
+    unsafe {
+        gdt::init_gdt();
+    }
 
     let context = terminal::init(&framebuffer);
 
