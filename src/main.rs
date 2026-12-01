@@ -1,6 +1,8 @@
 #![no_std]
 #![no_main]
 
+use core::ffi::c_char;
+
 mod terminal;
 
 use core::arch::asm;
@@ -12,6 +14,8 @@ use limine::{
         FramebufferRequest, HhdmRequest, MemoryMapRequest, RequestsEndMarker, RequestsStartMarker,
     },
 };
+
+use crate::terminal::flanterm_write;
 
 // Limine request start marker
 #[used]
@@ -61,28 +65,15 @@ pub extern "C" fn kmain() -> ! {
         .get_response()
         .expect("Memory map unavailable");
 
-    let address = framebuffer.addr();
-    let width = framebuffer.width() as usize;
-    let height = framebuffer.height() as usize;
-    let pitch = framebuffer.pitch() as usize;
-    let bpp = framebuffer.bpp();
+    let context = terminal::init(&framebuffer);
 
-    // Fill the screen with blue.
-    if bpp == 32 {
-        for y in 0..height {
-            for x in 0..width {
-                let offset = y * pitch + x * 4;
+    assert!(!context.is_null());
 
-                unsafe {
-                    let pixel = address.add(offset) as *mut u32;
-                    pixel.write_volatile(0x000000FF);
-                }
-            }
-        }
+    let msg = "Hello world\n";
+
+    unsafe {
+        flanterm_write(context, msg.as_ptr().cast::<c_char>(), msg.len());
     }
-
-    halt();
-
     halt();
 }
 
