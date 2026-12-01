@@ -93,8 +93,8 @@ pub unsafe fn init_gdt() {
 
         asm!(
             "push 0x08",
-            "lea {tmp}, [rip + 2f]",
-            "push {tmp}",
+                "lea {tmp}, [rip + 2f]",
+                "push {tmp}",
             "retfq",
             "2:",
             "mov ds, {data_sel:x}",
